@@ -2,7 +2,7 @@ import pygame
 import sys
 import random
 
-# Inicializa o pygame
+# Inicializa pygame
 pygame.init()
 
 # Configurações da tela
