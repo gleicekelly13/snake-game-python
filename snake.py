@@ -9,18 +9,6 @@ pygame.init()
 largura = 600
 altura = 400
 tela = pygame.display.set_mode((largura, altura))
-pygame.display.set_caption("Snake Game - Demo")
-
-# Configurações da cobrinha
-cobra_tamanho = 20
-cobra_x = 100
-cobra_y = 100
-velocidade = 20
-mov_x = 0
-mov_y = 0
-largura = 600
-altura = 400
-tela = pygame.display.set_mode((largura, altura))
 pygame.display.set_caption("Snake Game")
 
 # Cores
@@ -28,93 +16,114 @@ PRETO = (0, 0, 0)
 VERDE = (0, 255, 0)
 VERMELHO = (255, 0, 0)
 BRANCO = (255, 255, 255)
+AMARELO = (255, 255, 0)
 
 # Fonte para pontuação
 fonte = pygame.font.SysFont("arial", 25)
 
-# Configurações da cobrinha
-cobra_tamanho = 20
-cobra_x = 100
-cobra_y = 100
-velocidade = 20
-mov_x = 0
-mov_y = 0
-corpo_cobra = [[cobra_x, cobra_y]] # lista que guarda as partes do corpo
-tamanho_cobra = 1
+# Função para mostrar texto na tela
+def mostrar_texto(mensagem, cor, posicao):
+    texto = fonte.render(mensagem, True, cor)
+    tela.blit(texto, posicao)
 
-# Posição inicial da comida(aleatória)
-comida_x = round(random.randrange(0, largura - cobra_tamanho) / 20.0) * 20
-comida_y = round(random.randrange(0, altura - cobra_tamanho) / 20.0) * 20
+# Função principal do jogo
+def jogo():
+    cobra_tamanho = 20
+    cobra_x = 100
+    cobra_y = 100
+    velocidade = 20
+    mov_x = 0
+    mov_y = 0
+    corpo_cobra = [[cobra_x, cobra_y]] # lista que guarda as partes do corpo
+    tamanho_cobra = 1
+    pontos = 0
 
-# Pontuação
-pontos = 0
+    # Posição inicial da comida(aleatória)
+    comida_x = round(random.randrange(0, largura - cobra_tamanho) / 20.0) * 20
+    comida_y = round(random.randrange(0, altura - cobra_tamanho) / 20.0) * 20
 
-# Loop principal
-clock = pygame.time.Clock()
+    # Loop principal
+    clock = pygame.time.Clock()
+    rodando = True
+    game_over = False
 
-while True:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            sys.exit()
+    while rodando:
+        while game_over:
+            tela.fill(PRETO)
+            mostrar_texto("Você perdeu!", VERMELHO, (largura/2 - 80, altura/2 - 50))
+            mostrar_texto(f"Pontuação final: {pontos}", BRANCO, (largura/2 - 100, altura/2))
+            mostrar_texto("Pressione ENTER para jogar novamente", AMARELO, (largura/2 - 100, altura/2 + 40))
+            pygame.display.update()
 
-        # Detecta as teclas pressionadas
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_UP and mov_y == 0:
-                mov_x = 0
-                mov_y = -velocidade
-            if event.key == pygame.K_DOWN and mov_y == 0:
-                mov_x = 0
-                mov_y = velocidade
-            if event.key == pygame.K_LEFT and mov_x == 0:
-                mov_x = -velocidade
-                mov_y = 0
-            if event.key == pygame.K_RIGHT and mov_x == 0:
-                mov_x = velocidade
-                mov_y = 0
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit()
+                    sys.exit()
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_RETURN:
+                        jogo() # Reinicia o jogo
 
-    # Atualiza posição da cobrinha
-    cobra_x += mov_x
-    cobra_y += mov_y
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
 
-    # Verifica colisão com a comida
-    if cobra_x == comida_x and cobra_y == comida_y:
-        tamanho_cobra += 1
-        pontos += 10 # +10 pontos por comida
-        comida_x = round(random.randrange(0, largura - cobra_tamanho) / 20.0) * 20
-        comida_y = round(random.randrange(0, altura - cobra_tamanho) / 20.0) * 20
+            # Detecta as teclas pressionadas
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_UP and mov_y == 0:
+                    mov_x = 0
+                    mov_y = -velocidade
+                if event.key == pygame.K_DOWN and mov_y == 0:
+                    mov_x = 0
+                    mov_y = velocidade
+                if event.key == pygame.K_LEFT and mov_x == 0:
+                    mov_x = -velocidade
+                    mov_y = 0
+                if event.key == pygame.K_RIGHT and mov_x == 0:
+                    mov_x = velocidade
+                    mov_y = 0
 
-    # Atualiza corpo da cobra
-    corpo_cobra.append([cobra_x, cobra_y])
-    if len(corpo_cobra) > tamanho_cobra:
-        del corpo_cobra[0]
+        # Atualiza posição da cobrinha
+        cobra_x += mov_x
+        cobra_y += mov_y
 
-    # Impede que a cobra saia da tela
-    if cobra_x < 0:
-        cobra_x = 0
-    elif cobra_x > largura - cobra_tamanho:
-        cobra_x = largura - cobra_tamanho
+        # Verifica colisão com as bordas
+        if cobra_x < 0 or cobra_x >= largura or cobra_y < 0 or cobra_y >= altura:
+            game_over = True
 
-    if cobra_y < 0:
-        cobra_y = 0
-    elif cobra_y > altura - cobra_tamanho:
-        cobra_y = altura - cobra_tamanho
+        # Verifica colisão com a comida
+        if cobra_x == comida_x and cobra_y == comida_y:
+            tamanho_cobra += 1
+            pontos += 10 # +10 pontos por comida
+            comida_x = round(random.randrange(0, largura - cobra_tamanho) / 20.0) * 20
+            comida_y = round(random.randrange(0, altura - cobra_tamanho) / 20.0) * 20
 
-    # Preenche fundo
-    tela.fill(PRETO)
+        # Atualiza corpo da cobra
+        corpo_cobra.append([cobra_x, cobra_y])
+        if len(corpo_cobra) > tamanho_cobra:
+            del corpo_cobra[0]
 
-    # Desenha a comida
-    pygame.draw.rect(tela, VERMELHO, (comida_x, comida_y, cobra_tamanho, cobra_tamanho))
+        # Verifica colisão com o próprio corpo
+        for parte in corpo_cobra[:-1]:
+            if parte == [cobra_x, cobra_y]:
+                game_over = True
 
-    # Desenha a cobrinha
-    for parte in corpo_cobra:
-        pygame.draw.rect(tela, VERDE, (parte[0], parte[1], cobra_tamanho, cobra_tamanho))
+        # Preenche fundo
+        tela.fill(PRETO)
 
-    # Renderiza pontuação
-    texto = fonte.render(f"Pontuação: {pontos}", True, BRANCO)
-    tela.blit(texto, [10, 10])
+        # Desenha a comida
+        pygame.draw.rect(tela, VERMELHO, (comida_x, comida_y, cobra_tamanho, cobra_tamanho))
 
-    # Atualiza tela
-    pygame.display.update()
-    clock.tick(10)
+        # Desenha a cobrinha
+        for parte in corpo_cobra:
+            pygame.draw.rect(tela, VERDE, (parte[0], parte[1], cobra_tamanho, cobra_tamanho))
 
+        # Renderiza pontuação
+        mostrar_texto(f"Pontuação: {pontos}", BRANCO, (10, 10))
+
+        # Atualiza tela
+        pygame.display.update()
+        clock.tick(10)
+
+# Inicia o jogo
+jogo()
