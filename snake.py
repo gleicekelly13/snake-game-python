@@ -14,18 +14,40 @@ pygame.display.set_caption("Snake Game")
 # Cores
 PRETO = (0, 0, 0)
 VERDE = (0, 255, 0)
+VERDE_MENTA = (152, 255, 152)
 VERMELHO = (255, 0, 0)
 BRANCO = (255, 255, 255)
 AMARELO = (255, 255, 0)
 
-# Fonte para pontuação
+# Fonte
 fonte = pygame.font.SysFont("arial", 25)
+fonte_titulo = pygame.font.SysFont("arial", 50, True)
+
+# Carrega background
+background = pygame.image.load("background_verde_claro.jpg")
+background = pygame.transform.scale(background,(largura, altura))
 
 # Função para mostrar texto na tela
-def mostrar_texto(mensagem, cor, posicao):
-    texto = fonte.render(mensagem, True, cor)
+def mostrar_texto(mensagem, cor, posicao, fonte_usada=fonte):
+    texto = fonte_usada.render(mensagem, True, cor)
     tela.blit(texto, posicao)
 
+# Tela inicial
+def tela_inicial():
+    while True:
+        tela.blit(background, (0, 0))
+        mostrar_texto(" SNAKE GAME ", VERDE, (largura/2 - 150, altura/2 - 80), fonte_titulo)
+        mostrar_texto("Pressione ENTER para começar", BRANCO, (largura/2 - 100, altura/2))
+        mostrar_texto("Use as setas do teclado para mover", BRANCO, (largura/2 - 190, altura/2 + 40))
+        pygame.display.update()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_RETURN:
+                    return  # Sai da tela inicial e começa o jogo
 # Função principal do jogo
 def jogo():
     cobra_tamanho = 20
@@ -61,14 +83,13 @@ def jogo():
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_RETURN:
-                        jogo() # Reinicia o jogo
+                        jogo()  # Reinicia o jogo
 
+        # Captura eventos
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
-
-            # Detecta as teclas pressionadas
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_UP and mov_y == 0:
                     mov_x = 0
@@ -109,14 +130,14 @@ def jogo():
                 game_over = True
 
         # Preenche fundo
-        tela.fill(PRETO)
+        tela.blit(background, (0, 0))
 
         # Desenha a comida
         pygame.draw.rect(tela, VERMELHO, (comida_x, comida_y, cobra_tamanho, cobra_tamanho))
 
         # Desenha a cobrinha
         for parte in corpo_cobra:
-            pygame.draw.rect(tela, VERDE, (parte[0], parte[1], cobra_tamanho, cobra_tamanho))
+            pygame.draw.rect(tela, VERDE_MENTA, (parte[0], parte[1], cobra_tamanho, cobra_tamanho))
 
         # Renderiza pontuação
         mostrar_texto(f"Pontuação: {pontos}", BRANCO, (10, 10))
@@ -125,5 +146,6 @@ def jogo():
         pygame.display.update()
         clock.tick(10)
 
-# Inicia o jogo
+# Executa o jogo
+tela_inicial()
 jogo()
