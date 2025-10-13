@@ -4,6 +4,7 @@ import random
 
 # Inicializa o  pygame
 pygame.init()
+pygame.mixer.init()
 
 # Configurações da tela
 largura = 600
@@ -18,6 +19,11 @@ VERDE_MENTA = (152, 255, 152)
 VERMELHO = (255, 0, 0)
 BRANCO = (255, 255, 255)
 AMARELO = (255, 255, 0)
+
+# Sons
+pygame.mixer.music.load("zinali__young-guy-loop-fundo.mp3")  # Música de fundo
+som_comida = pygame.mixer.Sound("pop-efeito.mp3")  # Som ao comer
+som_derrota = pygame.mixer.Sound("akelley6__pinko-final.wav")  # Som ao perder
 
 # Fonte
 fonte = pygame.font.SysFont("arial", 25)
@@ -34,6 +40,8 @@ def mostrar_texto(mensagem, cor, posicao, fonte_usada=fonte):
 
 # Tela inicial
 def tela_inicial():
+    pygame.mixer.music.play(-1)  # -1 faz repetir em loop
+
     while True:
         tela.blit(background, (0, 0))
         mostrar_texto(" SNAKE GAME ", VERDE, (largura/2 - 150, altura/2 - 80), fonte_titulo)
@@ -83,6 +91,8 @@ def jogo():
                     sys.exit()
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_RETURN:
+                        som_derrota.stop()
+                        pygame.mixer.music.play(-1)
                         jogo()  # Reinicia o jogo
 
         # Captura eventos
@@ -110,12 +120,15 @@ def jogo():
 
         # Verifica colisão com as bordas
         if cobra_x < 0 or cobra_x >= largura or cobra_y < 0 or cobra_y >= altura:
+            som_derrota.play()
+            pygame.mixer.music.stop()
             game_over = True
 
         # Verifica colisão com a comida
         if cobra_x == comida_x and cobra_y == comida_y:
             tamanho_cobra += 1
             pontos += 10 # +10 pontos por comida
+            som_comida.play()
             comida_x = round(random.randrange(0, largura - cobra_tamanho) / 20.0) * 20
             comida_y = round(random.randrange(0, altura - cobra_tamanho) / 20.0) * 20
 
@@ -127,6 +140,8 @@ def jogo():
         # Verifica colisão com o próprio corpo
         for parte in corpo_cobra[:-1]:
             if parte == [cobra_x, cobra_y]:
+                som_derrota.play()
+                pygame.mixer.music.stop()
                 game_over = True
 
         # Preenche fundo
